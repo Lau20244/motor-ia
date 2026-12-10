@@ -32,7 +32,7 @@ button{font:inherit}
 .nav button[aria-selected="true"]{color:var(--text)}
 .nav button[aria-selected="true"] svg{stroke:var(--gold);filter:drop-shadow(0 0 8px #f4c27a66)}
 .nav button[aria-selected="true"]::before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,var(--gold),var(--fire))}
-@media (min-width:760px){.nav{left:50%;right:auto;width:520px;transform:translateX(-50%);bottom:16px;height:var(--nav);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px -20px #000}.palco{bottom:0}}
+@media (min-width:760px){.nav{left:50%;right:auto;width:520px;transform:translateX(-50%);bottom:16px;height:var(--nav);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px -20px #000}.palco{bottom:calc(var(--nav) + 28px)}}
 /* ---------- login ---------- */
 .gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(600px 380px at 30% 10%,#f4c27a22,transparent 70%),radial-gradient(600px 380px at 80% 90%,#ff9b5a1c,transparent 70%),var(--bg)}
 .gate[hidden]{display:none}
