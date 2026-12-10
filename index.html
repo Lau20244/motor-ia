@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0908">
+<title>Motor de Studio IA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0908;--panel:#141210;--line:#2a2621;--text:#f4efe8;--muted:#a59d92;--gold:#f4c27a;--fire:#ff9b5a;--nav:72px}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif}
+button{font:inherit}
+/* ---------- topo ---------- */
+.top{position:fixed;top:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;padding-top:env(safe-area-inset-top);background:linear-gradient(#0a0908,#0a0908ee);border-bottom:1px solid var(--line);z-index:5}
+.logo{font:700 18px/1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.01em}
+.logo b{background:linear-gradient(90deg,var(--gold),var(--fire));-webkit-background-clip:text;background-clip:text;color:transparent}
+.conta{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:7px 14px;cursor:pointer;font-size:14px;font-weight:600}
+.conta:hover{color:var(--text);border-color:#3d372f}
+/* ---------- área das ferramentas ---------- */
+.palco{position:fixed;top:calc(56px + env(safe-area-inset-top));bottom:calc(var(--nav) + env(safe-area-inset-bottom));left:0;right:0}
+.palco iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.palco iframe[hidden]{display:none}
+.trava{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+.trava[hidden]{display:none}
+.trava div{max-width:340px}.trava h3{margin:0 0 6px;font:700 22px "Space Grotesk",sans-serif}.trava p{margin:0;color:var(--muted)}
+/* ---------- abas de baixo ---------- */
+.nav{position:fixed;left:0;right:0;bottom:0;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(4,1fr);background:#0d0c0b;border-top:1px solid var(--line);z-index:5}
+.nav button{border:0;background:transparent;color:var(--muted);display:grid;justify-items:center;align-content:center;gap:4px;cursor:pointer;font-size:12.5px;font-weight:600;position:relative}
+.nav svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-selected="true"]{color:var(--text)}
+.nav button[aria-selected="true"] svg{stroke:var(--gold);filter:drop-shadow(0 0 8px #f4c27a66)}
+.nav button[aria-selected="true"]::before{content:"";position:absolute;top:0;width:34px;height:3px;border-radius:0 0 3px 3px;background:linear-gradient(90deg,var(--gold),var(--fire))}
+@media (min-width:760px){.nav{left:50%;right:auto;width:520px;transform:translateX(-50%);bottom:16px;height:var(--nav);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px -20px #000}.palco{bottom:0}}
+/* ---------- login ---------- */
+.gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(600px 380px at 30% 10%,#f4c27a22,transparent 70%),radial-gradient(600px 380px at 80% 90%,#ff9b5a1c,transparent 70%),var(--bg)}
+.gate[hidden]{display:none}
+.box{width:min(420px,100%);background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:28px;display:grid;gap:12px;box-shadow:0 40px 100px -30px #000}
+.box h1{margin:0;font:700 32px/1.05 "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.box h1 b{background:linear-gradient(90deg,var(--gold),var(--fire));-webkit-background-clip:text;background-clip:text;color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}
+.chips span{font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:#0d0c0b;border:1px solid var(--line)}
+.tabs button{min-height:44px;border:0;border-radius:11px;background:transparent;color:var(--muted);font-weight:700;cursor:pointer}
+.tabs button[aria-pressed="true"]{background:#221f1b;color:var(--text);box-shadow:inset 0 0 0 1px #f4c27a55}
+.box label{font-size:14px;color:var(--muted)}
+.box input{width:100%;min-height:52px;padding:10px 14px;border:1px solid #352f28;border-radius:12px;background:#0d0c0b;color:var(--text);font-size:16px}
+.box input:focus{outline:2px solid var(--gold);border-color:transparent}
+.go{min-height:54px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--gold),var(--fire));color:#14100b;font-weight:800;font-size:16px;cursor:pointer}
+.go:disabled{opacity:.6}
+.link{background:none;border:0;color:var(--gold);text-decoration:underline;cursor:pointer;font-weight:600;padding:4px 0}
+.err{margin:0;color:#ff8a7a;font-weight:600}.ok{margin:0;color:#8fd884;font-weight:600}
+.box [hidden]{display:none}
+.help{margin:0;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="logo">Motor de Studio <b>IA</b></div>
+  <button class="conta" type="button" onclick="motorSair()">Sair</button>
+</header>
+
+<main class="palco" id="palco">
+  <div class="trava" id="trava" hidden><div><h3>Ferramenta fora do seu plano</h3><p>Essa aba não está liberada na sua assinatura.</p></div></div>
+</main>
+
+<nav class="nav" role="tablist" aria-label="Ferramentas">
+  <button role="tab" data-aba="roteiro" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>Roteiro</button>
+  <button role="tab" data-aba="voz" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/></svg>Voz</button>
+  <button role="tab" data-aba="reels" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="m10.5 9.5 4 2.5-4 2.5z"/></svg>Reels</button>
+  <button role="tab" data-aba="stories" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="3.2 2.4"/><circle cx="12" cy="12" r="4.5"/></svg>Stories</button>
+</nav>
+
+<div class="gate" id="gate" hidden>
+  <form class="box" id="form" novalidate>
+    <h1>Motor de Studio <b>IA</b></h1>
+    <div class="chips"><span>Roteiro</span><span>Voz</span><span>Reels</span><span>Stories</span></div>
+    <div class="tabs" id="gTabs" role="group" aria-label="Acesso">
+      <button id="tLogin" type="button" aria-pressed="true">Entrar</button>
+      <button id="tFirst" type="button" aria-pressed="false">Primeiro acesso</button>
+    </div>
+    <p class="help" id="help">Entre com o e-mail da assinatura e a sua senha.</p>
+    <label for="email" id="emailLabel">E-mail da assinatura</label>
+    <input id="email" type="email" autocomplete="email" inputmode="email">
+    <label for="pass" id="passLabel">Senha</label>
+    <input id="pass" type="password" autocomplete="current-password" minlength="6">
+    <button class="go" id="btn" type="submit">Entrar</button>
+    <button class="link" id="forgot" type="button">Esqueci minha senha</button>
+    <p class="err" id="err" role="alert" hidden></p>
+    <p class="ok" id="okMsg" role="status" hidden></p>
+  </form>
+</div>
+
+<script>
+(function(){
+const SB='https://gbhufykacmacvkhcsqxu.supabase.co';
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdiaHVmeWthY21hY3ZraGNzcXh1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzgwODAsImV4cCI6MjExMTgxNDA4MH0.JSKPttUOBdcqGOKDH8p2mvBZT1C29E7qrBqpsfmldPQ';
+const K={motor:'motorIA.sessao',rv:'roteiroVox.sessao',st:'studioIA.sessao'};
+/* Cada aba abre um app que continua independente */
+const ABAS={
+  roteiro:{app:'rv',src:'../roteirovox/?parte=roteiro'},
+  voz:{app:'rv',src:'../roteirovox/?parte=voz'},
+  reels:{app:'st',src:'../studio-ia/?aba=reels',frame:'studio'},
+  stories:{app:'st',src:'../studio-ia/?aba=stories',frame:'studio'}
+};
+const $=id=>document.getElementById(id);
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+/* ---------- sessão única gravada para os dois apps ---------- */
+function salvar(d,email){const s={a:d.access_token,r:d.refresh_token,exp:Date.now()+(d.expires_in||3600)*1000,email:email||(d.user&&d.user.email)||''};
+  ls.set(K.motor,s);ls.set(K.rv,s);ls.set(K.st,{a:s.a,r:s.r,exp:s.exp})}
+async function api(p,o={},t){const r=await fetch(SB+p,{...o,headers:{'Content-Type':'application/json',apikey:ANON,Authorization:'Bearer '+(t||ANON)}});let d=null;try{d=await r.json()}catch(e){}return{ok:r.ok,data:d}}
+async function token(){const s=ls.get(K.motor);if(!s)return null;
+  if(Date.now()<s.exp-60000)return s.a;
+  const r=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.r})});
+  if(!r.ok)return null;salvar(r.data,s.email);return r.data.access_token}
+async function ativo(tab,t){const r=await api('/rest/v1/'+tab+'?select=ativo',{},t).catch(()=>({ok:false}));return r.ok&&Array.isArray(r.data)&&r.data.some(x=>x.ativo)}
+async function acessos(t){const[rv,st]=await Promise.all([ativo('compradores',t),ativo('assinantes_studio',t)]);return{rv,st}}
+window.motorSair=()=>{Object.values(K).forEach(ls.del);location.reload()};
+
+/* ---------- abas ---------- */
+let acesso={rv:false,st:false},atual=null;const frames={};
+function abrir(nome){const a=ABAS[nome];if(!a)return;atual=nome;
+  try{localStorage.setItem('motorIA.aba',nome)}catch(e){}
+  document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.aba===nome));
+  const id=a.frame||nome;
+  Object.entries(frames).forEach(([k,f])=>f.hidden=k!==id);
+  $('trava').hidden=!!acesso[a.app];
+  if(!acesso[a.app]){Object.values(frames).forEach(f=>f.hidden=true);return}
+  let f=frames[id];
+  if(!f){f=document.createElement('iframe');f.title='Motor de Studio IA · '+nome;f.allow='microphone; camera; clipboard-write; autoplay';f.src=a.src;$('palco').appendChild(f);frames[id]=f}
+  else if(a.frame==='studio'){try{f.contentWindow.aba&&f.contentWindow.aba(nome)}catch(e){}}
+  f.hidden=false}
+window.motorIr=abrir;
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>abrir(b.dataset.aba));
+
+async function entrarNoApp(t){acesso=await acessos(t);
+  if(!acesso.rv&&!acesso.st)return false;
+  $('gate').hidden=true;let ab='roteiro';try{ab=localStorage.getItem('motorIA.aba')||'roteiro'}catch(e){}
+  abrir(ABAS[ab]?ab:'roteiro');return true}
+
+/* ---------- login ---------- */
+let mode='login',recTok=null;
+function err(t){$('okMsg').hidden=true;$('err').textContent=t;$('err').hidden=!t}
+function ok(t){$('err').hidden=true;$('okMsg').textContent=t;$('okMsg').hidden=!t}
+function setMode(m){mode=m;err('');ok('');const first=m==='first',reset=m==='reset';
+  $('tLogin').setAttribute('aria-pressed',m==='login');$('tFirst').setAttribute('aria-pressed',first);
+  $('help').textContent=reset?'Crie a sua nova senha.':first?'Use o mesmo e-mail da compra e crie a sua senha (mínimo 6 caracteres).':'Entre com o e-mail da assinatura e a sua senha.';
+  $('passLabel').textContent=first||reset?'Crie uma senha':'Senha';$('pass').autocomplete=first||reset?'new-password':'current-password';
+  $('btn').textContent=reset?'Salvar nova senha':first?'Criar minha senha':'Entrar';
+  $('email').hidden=reset;$('emailLabel').hidden=reset;$('forgot').hidden=m!=='login';$('gTabs').hidden=reset}
+$('tLogin').onclick=()=>setMode('login');$('tFirst').onclick=()=>setMode('first');
+function amigavel(d){const m=((d&&(d.error_description||d.msg||d.message))||'').toLowerCase();
+  if(m.includes('invalid login'))return 'E-mail ou senha incorretos.';
+  if(m.includes('already'))return 'Este e-mail já tem senha. Use a aba Entrar.';
+  if(m.includes('password'))return 'A senha precisa ter pelo menos 6 caracteres.';
+  return 'Não foi possível entrar agora. Tente de novo.'}
+$('form').addEventListener('submit',async e=>{e.preventDefault();err('');
+  const email=$('email').value.trim().toLowerCase(),pass=$('pass').value;
+  if(mode!=='reset'&&!/^\S+@\S+\.\S+$/.test(email))return err('Digite o e-mail da assinatura.');
+  if(pass.length<6)return err('A senha precisa ter pelo menos 6 caracteres.');
+  $('btn').disabled=true;
+  try{
+    if(mode==='reset'){const r=await api('/auth/v1/user',{method:'PUT',body:JSON.stringify({password:pass})},recTok);
+      if(!r.ok)return err('Link expirado. Peça um novo em "Esqueci minha senha".');history.replaceState(null,'',location.pathname);setMode('login');return ok('Senha alterada. Agora entre com o seu e-mail e a nova senha.')}
+    const r=mode==='first'?await api('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password:pass})}):await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password:pass})});
+    if(r.ok&&!r.data.access_token)return ok('Enviamos um link para o seu e-mail. Clique nele e depois entre aqui.');
+    if(!r.ok)return err(amigavel(r.data));
+    salvar(r.data,email);
+    if(!await entrarNoApp(r.data.access_token)){Object.values(K).forEach(ls.del);err('Não encontramos uma assinatura ativa com este e-mail. Use o mesmo e-mail da compra na Kiwify.')}
+  }catch(_){err('Sem conexão. Confira a internet e tente de novo.')}finally{$('btn').disabled=false}
+});
+$('forgot').onclick=async()=>{const email=$('email').value.trim().toLowerCase();
+  if(!/^\S+@\S+\.\S+$/.test(email))return err('Digite o seu e-mail acima e toque de novo em "Esqueci minha senha".');
+  await api('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{method:'POST',body:JSON.stringify({email})});
+  ok('Se esse e-mail tiver cadastro, enviamos um link para criar uma nova senha.')};
+
+(async()=>{const h=new URLSearchParams(location.hash.slice(1));
+  if(h.get('type')==='recovery'&&h.get('access_token')){recTok=h.get('access_token');setMode('reset');$('gate').hidden=false;return}
+  const t=await token().catch(()=>null);
+  if(!(t&&await entrarNoApp(t).catch(()=>false))){$('gate').hidden=false;setTimeout(()=>$('email').focus(),50)}})();
+})();
+</script>
+</body>
+</html>
