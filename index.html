@@ -169,7 +169,7 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();err('');
     if(r.ok&&!r.data.access_token)return ok('Enviamos um link para o seu e-mail. Clique nele e depois entre aqui.');
     if(!r.ok)return err(amigavel(r.data));
     salvar(r.data,email);
-    if(!await entrarNoApp(r.data.access_token)){Object.values(K).forEach(ls.del);err('Não encontramos uma assinatura ativa com este e-mail. Use o mesmo e-mail da compra na Kiwify.')}
+    if(!await entrarNoApp(r.data.access_token)){Object.values(K).forEach(ls.del);err('Não encontramos uma assinatura ativa com este e-mail. Use o mesmo e-mail da compra.')}
   }catch(_){err('Sem conexão. Confira a internet e tente de novo.')}finally{$('btn').disabled=false}
 });
 $('forgot').onclick=async()=>{const email=$('email').value.trim().toLowerCase();
